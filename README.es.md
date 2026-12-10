@@ -1,71 +1,73 @@
 # NFSHT Wheel FFB
 
-**Force feedback gratuito para *Need for Speed Heat Takedown* (arcade de Adrenaline, 2023) en timones de PC.**
-
-Un plugin de BepInEx que lee la telemetría de dirección del propio juego *y* la física del carro, y la convierte en force feedback en cualquier timón DirectInput con FFB, usando SDL2. Sin membresías pagas ni lanzadores extra.
+Force feedback para Need for Speed Heat Takedown (el arcade de Adrenaline de 2023) en timones de PC, corriendo en TeknoParrot. Gratis y de código abierto.
 
 [Read in English](README.md)
 
----
+## Por qué existe esto
+
+Juego arcades de carreras en casa con un Logitech G920. Heat Takedown corre muy bien en TeknoParrot, pero la única opción de force feedback para este juego está dentro de la membresía paga de FFB Blaster, y sin eso el timón queda muerto. Así que le dediqué unas cuantas noches al juego y escribí mi propio plugin.
+
+En el camino descubrí que la cabina original le manda muy pocas cosas al timón (golpes a conos y vallas, aterrizajes de saltos, vibración del derrape). Los choques contra otros carros y contra los muros van al asiento neumático. Como casi nadie tiene un asiento que se mueva en la casa, el plugin también lee la física del carro, así que esos choques también se sienten en el timón.
 
 ## Qué se siente
 
-| Situación | Efecto |
-|---|---|
-| Manejando | Centrado que se endurece con la velocidad |
-| En curvas | Peso en contra de la curva (fuerza lateral) |
-| Choques con carros, muros, cuando te embisten | Tirón hacia el lado del golpe + sacudida, según la fuerza |
-| Objetos destructibles (conos, vallas) | Tirón que reporta el propio juego |
-| Saltos y rampas | Volante liviano en el aire, golpe al aterrizar |
-| Rozar muros o carros | Vibración mientras dure el contacto |
-| Derrape / fuera de pista | Vibración con los valores del juego |
+- Un centrado que se pone más pesado entre más rápido vas
+- Peso en las curvas
+- Un tirón hacia el lado del golpe cuando chocas un carro o un muro, o cuando te embisten, según qué tan duro fue
+- Los golpes a objetos (conos, vallas) que reporta el juego
+- El timón se pone liviano en el aire y sientes el golpe al aterrizar
+- Vibración mientras vas rozando muros o carros
+- Vibración de derrape y fuera de pista con los valores del propio juego
 
-> La cabina original solo le manda al volante los golpes a objetos, los aterrizajes y la vibración del derrape; los choques contra carros y muros van al asiento neumático. Este plugin lee la física del carro para que esos choques también lleguen a tu volante.
+## Qué necesitas
 
-## Requisitos
-
-- *Need for Speed Heat Takedown* corriendo en **TeknoParrot** (la versión de TeknoParrot ya trae **BepInEx 5.x**, que es lo que usa este plugin).
-- Un timón con force feedback compatible con DirectInput. Probado en **Logitech G920** (G HUB). Otros (G29, G923, Thrustmaster, Fanatec…) deberían funcionar pero no están probados; los reportes son bienvenidos.
+- Need for Speed Heat Takedown corriendo en TeknoParrot. La versión de TeknoParrot ya trae BepInEx 5, que es lo que usa el plugin.
+- Un timón con force feedback que funcione con DirectInput. Yo lo probé en mi G920 con G HUB. Otros (G29, G923, Thrustmaster, Fanatec...) deberían funcionar, pero no los tengo para probar, así que cuéntame cómo te va.
 - Windows de 64 bits.
 
 ## Instalación
 
-1. Descarga el zip más reciente en [Releases](../../releases).
-2. Extráelo en la **carpeta del juego** (donde está `Game.exe`). Debe quedar:
-   ```
-   <juego>\SDL2.dll
-   <juego>\BepInEx\plugins\NFSHT.WheelFFB.dll
-   ```
-   Si ya tenías un `SDL2.dll` y un `SDL3.dll` copiados de `FFBBlaster\x64` de TeknoParrot, reemplaza `SDL2.dll` por el de este release (ver [Solución de problemas](docs/TROUBLESHOOTING.md#failed-loading-sdl3-library)).
-3. En TeknoParrot → *Game Settings* de este juego: deja **FFB Blaster desactivado** y la opción **Force Feedback** del perfil **apagada**. Este plugin reemplaza ambos.
-4. Juega. La primera vez se crea `BepInEx\config\latchdrift.nfsht.wheelffb.cfg`.
+1. Baja el zip en [Releases](../../releases).
+2. Extrae todo en la carpeta del juego, la que tiene `Game.exe`. Debe quedar `SDL2.dll` al lado de `Game.exe` y `NFSHT.WheelFFB.dll` dentro de `BepInEx\plugins`.
+3. En TeknoParrot, entra a Game Settings de este juego y deja apagados FFB Blaster y Force Feedback. Si no, dos cosas se pelean el timón.
+4. A jugar.
 
-## Configuración
+Si ya habías copiado `SDL2.dll` y `SDL3.dll` de la carpeta `FFBBlaster\x64` de TeknoParrot, reemplaza el `SDL2.dll` por el del zip. El de TeknoParrot es una capa de compatibilidad que necesita SDL3 y con mi timón nunca funcionó bien (más detalles en [Troubleshooting](docs/TROUBLESHOOTING.md)).
 
-Todo está en `BepInEx\config\latchdrift.nfsht.wheelffb.cfg` (edítalo con el juego cerrado). Lo más usado:
+## Ajustes
 
-| Ajuste | Por defecto | Qué hace |
-|---|---|---|
-| `MasterGain` | 100 | Fuerza general (0–100) |
-| `DeviceName` | *(vacío)* | Parte del nombre del timón, ej. `G920`. Vacío = el primero con FFB |
-| `SpringMin` / `SpringMax` | 0.2 / 0.8 | Centrado detenido / a velocidad máxima |
-| `LateralGain` | 0.6 | Peso en curvas |
-| `ImpactGain` | 1.0 | Tirón en choques con carros y muros |
-| `LandGain` | 1.0 | Golpe al aterrizar |
-| `VibGain` | 0.8 | Vibración de derrape / fuera de pista |
-| `InvertLateral`, `InvertImpacts` | false | Invierte el sentido si en tu timón se siente al revés |
+Después de la primera partida aparece `BepInEx\config\latchdrift.nfsht.wheelffb.cfg`. Edítalo con el juego cerrado. Los valores por defecto son los que mejor se sintieron en mi G920. Los que seguramente vas a tocar primero:
 
-Lista completa (en inglés): [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+- `MasterGain` (0 a 100) para la fuerza general
+- `ImpactGain` para los choques y `LandGain` para los saltos
+- `LateralGain` para el peso en las curvas
+- `InvertLateral` / `InvertImpacts` si en tu timón algo jala para el lado contrario
+- `DeviceName` si tienes más de un dispositivo con force feedback conectado, por ejemplo `G29`
 
-## Compilar
+Lo demás está explicado en [docs/CONFIGURATION.md](docs/CONFIGURATION.md) (en inglés). Si pones `DebugStats = true`, el plugin escribe los valores del juego en `BepInEx\LogOutput.log` cada pocos segundos, y eso ayuda mucho para calibrar.
 
-Necesitas el [.NET SDK](https://dotnet.microsoft.com/download) y una copia del juego con BepInEx. No se necesitan paquetes NuGet: el proyecto compila contra los ensamblados del propio juego.
+## Compilarlo tú mismo
 
-```bat
+Necesitas el .NET SDK y una copia del juego con BepInEx. No hacen falta paquetes NuGet, compila contra las DLL del propio juego:
+
+```
 cd src
 dotnet build -c Release -p:GameDir="D:\Juegos\NFS Heat Takedown"
 ```
 
-## Créditos, aviso legal y licencia
+La DLL queda en `src\bin\Release`.
 
-Ver el [README en inglés](README.md#credits). Proyecto hecho por fans, sin fines comerciales, sin código ni recursos del juego. Licencia [MIT](LICENSE).
+## Llevarlo a otros juegos
+
+Traté de dejar todo lo propio del NFS en un solo archivo (`src/GameHooks.cs`). La parte de SDL2 (`src/SdlHaptic.cs`) no sabe nada del juego, así que se puede reutilizar en otros arcades de carreras hechos en Unity. Dejé por escrito cómo funciona y lo que fui aprendiendo en [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) y [docs/PORTING.md](docs/PORTING.md). Si lo adaptas a otro juego, me encantaría saberlo.
+
+## Gracias
+
+A Boomslang y a todos los del [FFB Arcade Plugin](https://github.com/Boomslangnz/FFBArcadePlugin). Verlo funcionar en Mario Kart DX fue lo que me animó a intentar esto. También a [SDL](https://www.libsdl.org/), [BepInEx](https://github.com/BepInEx/BepInEx) y [Harmony](https://github.com/pardeike/Harmony).
+
+## La parte aburrida
+
+Es un proyecto de fan, sin fines comerciales. No tiene relación con Electronic Arts, Adrenaline Amusements ni TeknoParrot. Aquí no hay código ni recursos del juego, el plugin solo habla con el juego mientras corre, así que necesitas tu propia copia del juego.
+
+Licencia MIT, ver [LICENSE](LICENSE).
